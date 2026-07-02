@@ -1,0 +1,130 @@
+═══════════════════════════════════════════════════════════════════════════
+Token Analysis: Session ses_0dcdd473cffeeKagmXvY3r8mMf
+Model: approx
+═══════════════════════════════════════════════════════════════════════════
+
+WARNINGS
+───────────────────────────────────────────────────
+- Model 'llama.cpp/Qwen3.6-35B-A3B-UD-Q4_K_XL' is not currently supported by a model-specific tokenizer. Token counts use an approximate character-based fallback.
+- OpenCode export failed for session ses_0dcdd473cffeeKagmXvY3r8mMf. Context sections were skipped: JSON Parse error: Unterminated string
+
+TOKEN BREAKDOWN BY CATEGORY
+─────────────────────────────────────────────────────────────────────────
+Estimated using tokenizer analysis of message content:
+
+Input Categories:
+  USER      ██░░░░░░░░░░░░░░░░░░░░░░░░░░░░      5.6% (5,041)
+  TOOLS     ████████████████████████████░░    94.4% (85,746)
+
+  Subtotal: 90,787 estimated input tokens
+
+Output Categories:
+  ASSISTANT ███████████░░░░░░░░░░░░░░░░░░░     35.8% (3,867)
+  REASONING ███████████████████░░░░░░░░░░░     64.2% (6,924)
+
+  Subtotal: 10,791 estimated output tokens
+
+Local Total: 101,578 tokens (estimated)
+
+TOOL USAGE BREAKDOWN
+─────────────────────────────────────────────────────────────────────────
+read                 ██████████████░░░░░░░░░░░░░░░░    46.4% (39,747)   30x
+webfetch             ██████████░░░░░░░░░░░░░░░░░░░░    33.6% (28,774)    3x
+bash                 █████░░░░░░░░░░░░░░░░░░░░░░░░░    15.2% (13,032)   83x
+searxng_searxng_web_search █░░░░░░░░░░░░░░░░░░░░░░░░░░░░░      2.5% (2,129)    3x
+skill                ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░      1.4% (1,208)    1x
+todowrite            ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░        0.6% (500)    5x
+glob                 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░        0.2% (159)    8x
+edit                 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░        0.1% (119)   17x
+write                ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░         0.1% (78)   12x
+
+TOP CONTRIBUTORS
+─────────────────────────────────────────────────────────────────────────
+• read                         39,747 tokens (39.1%)
+• webfetch                     28,774 tokens (28.3%)
+• bash                         13,032 tokens (12.8%)
+• searxng_searxng_web_search   2,129 tokens (2.1%)
+• User#1                       2,013 tokens (2.0%)
+
+═══════════════════════════════════════════════════════════════════════════
+MOST RECENT API CALL
+─────────────────────────────────────────────────────────────────────────
+
+Raw telemetry from last API response:
+  Input (fresh):             19 tokens
+  Cache read:            54,967 tokens
+  Output:                   117 tokens
+  Provider total:        55,103 tokens
+  ─────────────────────────────────────
+  Total:                 55,103 tokens
+
+═══════════════════════════════════════════════════════════════════════════
+SESSION TOTALS (All 148 API calls)
+─────────────────────────────────────────────────────────────────────────
+
+Assistant messages observed: 150 (structural count)
+
+Total tokens processed across the entire session (for cost calculation):
+
+  Input tokens:         200,191 (fresh tokens across all calls)
+  Cache read:        10,012,101 (cached tokens across all calls)
+  Cache write:                0 (tokens written to cache)
+  Output tokens:         43,432 (all model responses)
+  ─────────────────────────────────────
+  Session Total:     10,255,724 tokens (for billing)
+  Cache read calls:         145 / 148
+  Cache write calls:          0 / 148
+
+═══════════════════════════════════════════════════════════════════════════
+ESTIMATED SESSION COST (API Key Pricing)
+─────────────────────────────────────────────────────────────────────────
+
+You appear to be on a subscription plan, so the public token cost estimate is shown below.
+Here's what this session would cost with direct API access:
+
+  Input tokens:         200,191 × $0.00/M  = $0.0000
+  Output tokens:         43,432 × $0.00/M  = $0.0000
+  Cache read:        10,012,101 × $0.00/M  = $0.0000
+─────────────────────────────────────────────────────────────────────────
+ESTIMATED TOTAL: $0.0000
+
+Note: This estimate uses live OpenCode model metadata when available, then bundled models.json pricing.
+Actual API costs may vary based on provider and context size.
+
+═══════════════════════════════════════════════════════════════════════════
+AVAILABLE SUBAGENTS (in task tool definition)
+─────────────────────────────────────────────────────────────────────────
+
+These subagents are embedded in the task tool description and consume tokens on every API call.
+
+  Subagent               Description                                        Tokens
+  ───────────────────────────────────────────────────────────────────────
+  explore                Fast agent specialized for exploring codebases. U…    ~124
+  general                General-purpose agent for researching complex que…     ~40
+  ───────────────────────────────────────────────────────────────────────
+  Total: ~164 tokens (2 subagents available)
+
+  Note: Full task tool description is ~755 tokens (includes instructions/examples).
+
+═══════════════════════════════════════════════════════════════════════════
+LOADED SKILLS (on-demand content)
+─────────────────────────────────────────────────────────────────────────
+
+Skills loaded during this session via the skill tool.
+
+  Skill                  Message #     Tokens     Calls
+  ─────────────────────────────────────────────────────
+  openspec-sync-specs          #158      1,208        1x
+  ─────────────────────────────────────────────────────
+  Total: 1,208 tokens (1 skill loaded)
+
+  Note: Loaded skill content stays in context (protected from pruning).
+
+═══════════════════════════════════════════════════════════════════════════
+SUMMARY
+─────────────────────────────────────────────────────────────────────────
+
+                          Cost        Tokens          API Calls
+  Session:           $    0.0000    10,255,724           148
+
+═══════════════════════════════════════════════════════════════════════════

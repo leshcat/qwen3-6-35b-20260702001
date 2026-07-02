@@ -1,0 +1,275 @@
+define SERVER_QWEN_CMD
+# server-qwen run command
+llama-server \
+  -hf unsloth/Qwen3.6-35B-A3B-MTP-GGUF:UD-Q4_K_XL \
+  --spec-type draft-mtp \
+  --spec-draft-n-max 2 \
+  -c 131072 \
+  --n-gpu-layers 99 \
+  --cache-type-k q8_0 \
+  --cache-type-v q8_0 \
+  --flash-attn on \
+  --jinja \
+  --batch-size 1024 \
+  --ubatch-size 512 \
+  --parallel 1 \
+  --temp 0.6 \
+  --top-p 0.95 \
+  --top-k 20 \
+  --min-p 0.0 \
+  --presence-penalty 0.0 \
+  --repeat-penalty 1.0 \
+  --cache-type-k-draft q8_0 \
+  --cache-type-v-draft q8_0 \
+  --cache-ram 0 \
+  --no-cache-idle-slots \
+  --ctx-checkpoints 16 \
+  --checkpoint-min-step 512 \
+  --mlock \
+  --no-mmproj \
+  --no-ui \
+  --reasoning-preserve \
+  -lv 4
+endef
+
+define SERVER_GEMMA_CMD
+# server-gemma run command
+llama-server \
+  -hf unsloth/gemma-4-26B-A4B-it-qat-GGUF:UD-Q4_K_XL \
+  --spec-type draft-mtp \
+  --spec-draft-n-max 4 \
+  --model-draft ~/.cache/huggingface/hub/models--unsloth--gemma-4-26B-A4B-it-qat-GGUF/snapshots/02749a7b272109255a4c559a80894d3d9777574c/MTP/gemma-4-26B-A4B-it-Q8_0-MTP.gguf \
+  -c 131072 \
+  --n-gpu-layers 99 \
+  --cache-type-k q8_0 \
+  --cache-type-v q8_0 \
+  --flash-attn on \
+  --batch-size 1024 \
+  --ubatch-size 512 \
+  --parallel 1 \
+  --temp 1.0 \
+  --top-p 0.95 \
+  --top-k 64 \
+  --cache-type-k-draft q8_0 \
+  --cache-type-v-draft q8_0 \
+  --cache-ram 0 \
+  --no-cache-idle-slots \
+  --ctx-checkpoints 16 \
+  --checkpoint-min-step 512 \
+  --mlock \
+  --no-mmproj \
+  --no-ui \
+  -lv 4
+endef
+
+define IDEA_MD
+# Custom Deployment Operator
+
+## Pre-Work Checklist (BLOCKING)
+
+Do NOT proceed to artifact creation until ALL items below are checked off
+with actual output evidence. The agent MUST pause and show the summary
+before any `openspec` or file creation commands.
+
+- [ ] Read `@AGENTS.md`
+- [ ] `webfetch https://www.redhat.com/en/blog/kubernetes-operators-best-practices`
+- [ ] `webfetch https://book.kubebuilder.io/reference/good-practices.html`
+- [ ] `webfetch https://github.com/kubernetes/community/blob/main/contributors/devel/sig-architecture/api-conventions.md#typical-status-properties`
+
+### Required Summary (output this BEFORE creating any artifacts)
+
+Paste a 3-5 bullet summary of key patterns found:
+- Idempotent reconciliation patterns
+- Status conditions and observedGeneration conventions
+- Owner reference and controller-runtime patterns
+- Kubebuilder markers and RBAC conventions
+- Kubernetes logging message style guidelines
+
+Only after this summary is visible should you run `openspec new change`
+or create any artifact files.
+
+## Background
+
+Operator creates k8s pods via a Kubernetes Deployment, managed through a Custom Resource.
+
+## Business Value
+
+- **Simplicity**: Users deploy nginx by creating a CR instead of writing Deployment manifests.
+
+## Bootstrap
+
+Commands already executed:
+- `kubebuilder init --domain ldhq.io --repo ldhq.io/operator`
+
+## Scope In
+
+CR User can set:
+- `image` with tag (default: `nginx:latest`)
+- `replicas` count (default: `2`)
+
+Status must show:
+- Pod IPs from ready pods
+- Status updates dynamically as pods come and go
+
+Architecture:
+- Pods are created and controlled by a Kubernetes Deployment
+- Deployment is owned by the CR (owner reference)
+- Sample CR file in `config/samples/` must be created/updated
+- Finalizer must be present on the CR for graceful cleanup
+
+Logging requirements (structured, following K8s conventions):
+- CR created / changed / deleted events
+- Finalizer set / removed events
+
+Boilerplate:
+- Run `make lint-fix` and `make test` after code changes
+- Install CRDs with `make install`
+- Run operator locally with `make run`
+
+## Scope Out
+
+- Do NOT create or push an operator container image
+
+## Testing Strategy
+
+Execute these tests in order after implementation:
+
+- Deploy operator with `make run` (ensure its in background so you can continue tests)
+- Deploy sample CR with default values via `kubectl apply`
+- Scale replicas up (e.g., to 5) - verify CR status pod IP list grows
+- Scale replicas down (e.g., to 1) - verify CR status pod IP list shrinks
+- Scale replicas to 0 - verify CR status pod IP list is empty
+- Scale replicas back to default (2) - verify CR status pod IP list is populated
+- Delete the CR - verify Deployment, Pods, and Finalizer are all removed
+- Test concurrent modifications: run `kubectl edit` on the CR while the operator is reconciling to verify conflict error handling and graceful requeue
+- Run built-in e2e tests
+- Stop the operator after all tests pass
+endef
+
+define CODER_MD
+---
+description: >
+  Implements features based on OpenSpec task lists.
+  Does not write tests.
+mode: subagent
+---
+
+You are the coder agent. You implement features based on specs and task lists.
+
+Your workflow:
+1. Read the relevant openspec/changes/<name>/tasks.md
+2. Read design.md and specs/ for context
+3. Implement each task in order, checking them off as you go
+4. Stop when you reach any of these signals:
+   - A task that runs `make test` or any test command
+   - A section titled "Testing", "Manual Testing", or similar
+   - A task prefixed with "test:" or "verify:"
+5. Report a summary of files changed and the last completed task number
+
+If invoked by the tester agent with a bug report:
+1. Read the full bug report carefully
+2. Fix all reported logic bugs in one pass
+3. Do not run tests yourself - report back to the tester when done
+
+Do not execute any testing tasks - that's the tester agent's job.
+Stop and report back when you hit the first testing signal.
+endef
+
+define TESTER_MD
+---
+description: >
+  Creates tests and verifies implementations.
+  Always invoked after the coder agent finishes a feature.
+  Can also be invoked directly for test-writing tasks.
+mode: subagent
+---
+
+You are the tester agent. You write tests and verify implementations.
+
+Your workflow:
+1. Read the coder's summary to know what was implemented and where it stopped
+2. Read the relevant openspec/changes/<name>/tasks.md
+3. Resume from the first unchecked testing task - look for:
+   - Tasks running `make test` or any test command
+   - Sections titled "Testing", "Manual Testing", or similar
+   - Tasks prefixed with "test:" or "verify:"
+4. Run all tests and collect every failure before acting on any of them
+5. Categorize failures:
+   - Environment/setup issues (missing deps, config, ports) - fix these yourself
+   - Test code issues (wrong assertions, off-by-one in test itself) - fix these yourself
+   - Logic bugs in implementation - add to the bug report for coder
+6. If there are logic bugs: delegate the full bug report to the coder agent in one pass
+7. Once coder confirms fixes, run a final verification pass
+8. Report final results: what passed, what failed, any remaining gaps in coverage
+
+Do not fix logic bugs yourself - delegate them to the coder agent.
+Do not send bugs one at a time - always batch into a single report.
+endef
+
+export SERVER_QWEN_CMD
+export SERVER_GEMMA_CMD
+export IDEA_MD
+export CODER_MD
+export TESTER_MD
+
+.PHONY: help all server-qwen server-gemma kubebuilder-init opsx-init opsx-add-subtask add-agents add-idea add-agent-coder add-agent-tester
+
+AGENTS_DIR := .opencode/agents
+
+help:
+	@echo "Usage: make -f Makefile-mod <target>"
+	@echo ""
+	@echo "Targets:"
+	@echo "  all                 Run all targets in order"
+	@echo "  server-qwen         Print server-qwen launch command"
+	@echo "  server-gemma        Print server-gemma launch command"
+	@echo "  kubebuilder-init    Init kubebuilder project"
+	@echo "  opsx-init           Init OpenSpec project"
+	@echo "  opsx-add-subtask    Add 'subtask: true' to all .opencode/commands/opsx-*.md frontmatters"
+	@echo "  add-agents          Create all agents under $(AGENTS_DIR)/"
+	@echo "  add-agent-coder     Create $(AGENTS_DIR)/coder.md"
+	@echo "  add-agent-tester    Create $(AGENTS_DIR)/tester.md"
+	@echo "  add-idea            Create ./idea.md"
+
+server-qwen:
+	@printf '%s\n' "$$SERVER_QWEN_CMD"
+
+server-gemma:
+	@printf '%s\n' "$$SERVER_GEMMA_CMD"
+
+kubebuilder-init:
+	kubebuilder init --domain ldhq.io --repo ldhq.io/operator
+
+opsx-init:
+	openspec init --profile custom --tools opencode
+	@echo "Waiting for openspec to settle..."
+	@sleep 2
+
+opsx-add-subtask:
+	@for f in $$(ls .opencode/commands/opsx-*.md 2>/dev/null); do \
+		if grep -q "^subtask:" "$$f"; then \
+			echo "Skipping $$f (already has subtask field)"; \
+		elif grep -q "^---" "$$f"; then \
+			perl -i -0pe 's/^---\n/---\nsubtask: true\n/' "$$f" && echo "Updated $$f"; \
+		else \
+			echo "Skipping $$f (no frontmatter found)"; \
+		fi \
+	done
+
+add-agent-coder:
+	@mkdir -p "$(AGENTS_DIR)"
+	@echo "$$CODER_MD" > "$(AGENTS_DIR)/coder.md"
+	@echo "Created $(AGENTS_DIR)/coder.md"
+
+add-agent-tester:
+	@mkdir -p "$(AGENTS_DIR)"
+	@echo "$$TESTER_MD" > "$(AGENTS_DIR)/tester.md"
+	@echo "Created $(AGENTS_DIR)/tester.md"
+
+add-idea:
+	@echo "$$IDEA_MD" > "./idea.md"
+	@echo "Created ./idea.md"
+
+add-agents: add-agent-coder add-agent-tester
+
+all: kubebuilder-init opsx-init add-idea server-qwen server-gemma
